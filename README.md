@@ -1,0 +1,2 @@
+# TestKiosk
+Android kiosk app
