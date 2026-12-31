@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Allows automatic launch of the kiosk activity after device boot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -11,10 +13,21 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TestKiosk">
+
+        <!--
+          Primary Kiosk Activity.
+          - launchMode="singleTask": ensures only one kiosk instance stays in the foreground.
+          - lockTaskMode="if_whitelisted": automatically enters Lock Task Mode when allowlisted by Device Owner.
+          - excludeFromRecents="true": hides the kiosk task from the Recents/Overview screen.
+          - HOME + DEFAULT intent filter: allows Device Owner to set this activity as the persistent Home launcher.
+        -->
         <activity
             android:name=".MainActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:lockTaskMode="if_whitelisted"
             android:theme="@style/Theme.TestKiosk"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -22,7 +35,47 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
+
+        <!--
+          Device Admin / Device Owner receiver that acts as the mini-DPC for Lock Task Mode,
+          user restrictions, status bar disabling, and persistent launcher enforcement.
+        -->
+        <receiver
+            android:name=".kiosk.KioskDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_receiver" />
+
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          Boot receiver that brings the kiosk activity to the foreground immediately after
+          system startup or app self-update, complementing the persistent Home launcher policy.
+        -->
+        <receiver
+            android:name=".kiosk.BootCompletedReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

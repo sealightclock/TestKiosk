@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">TestKiosk</string>
+    <string name="device_admin_label">TestKiosk Device Owner</string>
+    <string name="device_admin_description">Enables dedicated kiosk lock task mode, system bar hiding, boot auto-launch, and device restrictions.</string>
 </resources>

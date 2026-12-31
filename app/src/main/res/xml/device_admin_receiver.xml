@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Device Admin metadata for KioskDeviceAdminReceiver.
+  Declares the component as a Device Policy Controller (DPC) eligible to be provisioned
+  as the Device Owner for Android Enterprise Dedicated Device (Kiosk) mode.
+-->
+<device-admin>
+    <uses-policies>
+        <!-- Required for Device Owner policy management and lock task enforcement. -->
+        <limit-password />
+        <watch-login />
+        <reset-password />
+        <force-lock />
+        <wipe-data />
+    </uses-policies>
+</device-admin>
